@@ -1,0 +1,6 @@
+# InsureCore Change Governance Ownership (Assessment 10)
+* @insurecore-platform
+/db/migrations/ @insurecore-db-reviewers @insurecore-security
+/py/app/engine.py @insurecore-actuarial @insurecore-platform
+/backend/src/middleware/auth.ts @insurecore-security
+/backend/src/modules/claims/ @insurecore-claims-owners @insurecore-security

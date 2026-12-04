@@ -1,0 +1,16 @@
+{$DOMAIN:localhost} {
+  encode gzip
+
+  handle /api/py/* {
+    uri strip_prefix /api/py
+    reverse_proxy py:8000
+  }
+
+  handle /api/v1/* {
+    reverse_proxy backend:4000
+  }
+
+  handle {
+    reverse_proxy web:3000
+  }
+}

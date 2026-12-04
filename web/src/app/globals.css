@@ -1,0 +1,45 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-paper: #f7f4ee;
+  --bg-surface: #fdfbf7;
+  --bg-raised: #efe9df;
+  --hairline: rgba(31, 27, 22, 0.09);
+}
+
+html,
+body {
+  background-color: var(--bg-paper);
+  color: #1f1b16;
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  -webkit-font-smoothing: antialiased;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.ledger-card {
+  background-color: #fdfbf7;
+  border: 1px solid rgba(31, 27, 22, 0.09);
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(31, 27, 22, 0.04);
+}
+
+.ledger-input {
+  background-color: #fdfbf7;
+  border: 1px solid rgba(31, 27, 22, 0.16);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 14px;
+  color: #1f1b16;
+  transition: border-color 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ledger-input:focus {
+  outline: 2px solid rgba(15, 92, 77, 0.28);
+  outline-offset: 1px;
+  border-color: #0f5c4d;
+}

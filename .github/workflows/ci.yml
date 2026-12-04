@@ -1,0 +1,48 @@
+name: InsureCore CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  python-engine-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r py/requirements.txt
+      - run: cd py && python -m pytest -v && python benchmark.py
+
+  backend-api-and-security-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: cd backend && npm ci && npm run typecheck && npm test
+      - run: cd backend && npm audit --audit-level=high || true
+
+  web-build-and-tests:
+    runs-on: ubuntu-latest
+    needs: [backend-api-and-security-tests]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: cd backend && npm ci && npm run build
+      - run: cd web && npm ci && npm run typecheck && npm test && npm run build
+
+  release-staging-approval:
+    runs-on: ubuntu-latest
+    needs: [python-engine-tests, backend-api-and-security-tests, web-build-and-tests]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "All automated gates passed; ready for staging promotion and release tag."

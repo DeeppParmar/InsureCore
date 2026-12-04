@@ -1,0 +1,220 @@
+openapi: 3.0.3
+info:
+  title: InsureCore Digital Insurance API
+  version: 1.0.0
+  description: Policy underwriting, endorsement, renewal, billing, claims adjudication, appeals, idempotent settlements, and payment webhooks.
+servers:
+  - url: /api/v1
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+paths:
+  /health:
+    get:
+      summary: Liveness check
+      responses:
+        '200': { description: Healthy }
+  /ready:
+    get:
+      summary: Database and service readiness check
+      responses:
+        '200': { description: Ready }
+  /auth/login:
+    post:
+      summary: Authenticate and issue JWT access + refresh tokens
+      responses:
+        '200': { description: Authenticated session with role hierarchy metadata }
+        '401': { description: Invalid credentials }
+  /auth/refresh:
+    post:
+      summary: Rotate refresh token and issue new access token
+      responses:
+        '200': { description: Rotated tokens }
+        '401': { description: Revoked or expired refresh token }
+  /products:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: List active insurance products and rating rules
+      responses:
+        '200': { description: Product catalog }
+  /quotes/calculate:
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Calculate exact Decimal premium via Python engine
+      responses:
+        '200': { description: Calculated premium breakdown and underwriting flag }
+  /quotes:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: List quotes scoped by role
+      responses:
+        '200': { description: Quotes list }
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Create a quote (auto-routes high risk to pending_underwriting)
+      responses:
+        '201': { description: Created quote }
+  /quotes/{id}/underwrite:
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Underwriter approve or decline referred quote
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Underwriting decision recorded }
+        '403': { description: Underwriter role required }
+  /quotes/{id}/bind:
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Bind approved quote into active policy, coverages, and initial billing invoice
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '201': { description: Policy issued and invoice created }
+  /policies:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: List policies, endorsements, and renewals scoped by role
+      responses:
+        '200': { description: Policies and lifecycle records }
+  /policies/{id}/endorsements:
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Request policy coverage or deductible endorsement
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '201': { description: Endorsement created }
+  /endorsements/{id}/decision:
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Underwriter approve or reject endorsement
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Endorsement applied }
+  /policies/{id}/renewals:
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Generate policy renewal offer
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '201': { description: Renewal created }
+  /renewals/{id}/decision:
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Accept or decline policy renewal
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Renewal finalized }
+  /billing/invoices:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: List premium billing invoices scoped by role
+      responses:
+        '200': { description: Invoices list }
+  /billing/invoices/{id}/pay:
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Confirm payment on an unpaid invoice and generate official receipt
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Payment confirmed }
+        '409': { description: Invoice already paid }
+  /claims:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: List claims scoped by role
+      responses:
+        '200': { description: Claims list }
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Submit claim with policy eligibility verification and incident deduplication
+      responses:
+        '201': { description: Claim submitted }
+        '409': { description: Duplicate active claim for incident }
+  /claims/{id}/documents:
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Upload evidence document with SHA-256 checksum
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '201': { description: Evidence uploaded }
+  /claims/{claimId}/documents/{docId}/download:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: Download claim evidence with strict record-level authorization
+      parameters:
+        - { name: claimId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: docId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Document bytes }
+        '403': { description: Unauthorized role or non-owner }
+  /claims/{id}/assess:
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Claims officer completeness check, rule check, and atomic approve/reject decision
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Assessment recorded }
+        '409': { description: Claim already decided or optimistic lock conflict }
+        '422': { description: Missing evidence or failed policy eligibility }
+  /claims/{id}/appeal:
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Policyholder submits appeal on rejected claim
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '201': { description: Appeal created }
+  /appeals/{id}/decision:
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Claims officer overturns or upholds rejected claim appeal
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Appeal decided }
+  /claims/{id}/settle:
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Finance officer executes single idempotent claim payout
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '201': { description: Settlement paid }
+        '409': { description: Claim already settled (double payout prevented) }
+  /integrations/webhooks/payment:
+    post:
+      summary: Receive HMAC-SHA256 signed payment sandbox webhook
+      responses:
+        '201': { description: Webhook processed }
+        '401': { description: Invalid HMAC signature }
+  /analytics/claims-summary:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: Advisory claims volume, processing time, loss ratio, and anomaly indicators
+      responses:
+        '200': { description: Advisory analytics summary }
+  /admin/overview:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: Administrator user hierarchy, immutable audit logs, outbox, and metrics
+      responses:
+        '200': { description: Governance overview }
+  /admin/outbox/{id}/replay:
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Replay failed dead-letter notification
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Notification replayed }
