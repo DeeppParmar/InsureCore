@@ -2,8 +2,9 @@
 
 ## Option A: Vercel Serverless Deployment + Supabase PostgreSQL
 1. Push the `insurecore` directory to a GitHub repository.
-2. In Supabase, create or choose an active project and copy the **Transaction Pooler** PostgreSQL URI (port `6543`, IPv4-compatible for Vercel serverless, e.g. `postgresql://postgres.<project-ref>:<DB_PASSWORD>@aws-0-ap-south-1.pooler.supabase.com:6543/postgres`).
-   - Run `db/migrations/001_init.sql` and `db/migrations/002_rls_hardening.sql` via Supabase SQL Editor or MCP `apply_migration`.
+2. **Supabase (Provisioned)**: Project `insurecore` (`uvnhkbwrkyrhmkfgxcwp`, region `ap-south-1`) already has all 19 tables, RLS hardening, `insurecore_app` least-privilege role, migration checksums, and synthetic seed data applied.
+   - In Supabase Dashboard → **Connect** → **Transaction pooler**, copy the IPv4-compatible URI on port `6543`:
+     `postgresql://postgres.uvnhkbwrkyrhmkfgxcwp:[YOUR-DB-PASSWORD]@aws-0-ap-south-1.pooler.supabase.com:6543/postgres`
 3. Import the repository in Vercel with Root Directory `.` (or `insurecore` if inside a monorepo). `vercel.json` automatically configures:
    - `installCommand`: installs root, `backend`, and `web` dependencies.
    - `buildCommand`: builds `backend` (`dist/`) and Next.js `web` (`.next/`).
