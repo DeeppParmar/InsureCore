@@ -3,7 +3,7 @@
 -- billing invoices, claims, evidence documents, assessments, appeals, settlements,
 -- identity verifications, webhook events, notification outbox, and immutable audit trail.
 
-CREATE EXTENSION IF NOT EXISTS pgcrypto;
+-- Uses built-in PostgreSQL 13+ gen_random_uuid() (compatible with Supabase & PGlite)
 
 CREATE TABLE IF NOT EXISTS users (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
