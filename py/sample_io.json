@@ -1,0 +1,24 @@
+{
+  "premium_request": {
+    "product_code": "AUTO-COMP",
+    "base_annual_rate": "450.00",
+    "coverage_amount": "100000.00",
+    "deductible_amount": "1000.00",
+    "risk_tier": "standard",
+    "term_months": 12,
+    "rule_version": "v1.1"
+  },
+  "eligibility_request": {
+    "policy_status": "active",
+    "effective_date": "2026-01-01",
+    "expiry_date": "2027-01-01",
+    "incident_date": "2026-06-15",
+    "claim_type": "collision",
+    "claimed_amount": "12500.00",
+    "coverage_limit": "100000.00",
+    "deductible_amount": "1000.00",
+    "covered_perils": ["collision", "theft", "weather"],
+    "exclusions": ["racing", "intentional_damage"],
+    "rule_version": "v1.1"
+  }
+}
