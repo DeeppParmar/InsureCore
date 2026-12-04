@@ -119,8 +119,9 @@ async function invokeExpress(app: ExpressHandler, request: Request): Promise<Res
           outHeaders.set(k, String(v));
         }
       }
+      const noBody = resEmitter.statusCode === 204 || resEmitter.statusCode === 304;
       resolve(
-        new Response(Buffer.concat(chunks), {
+        new Response(noBody ? null : Buffer.concat(chunks), {
           status: resEmitter.statusCode,
           headers: outHeaders,
         })

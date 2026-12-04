@@ -4,7 +4,7 @@ import path from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-const SHOTS_DIR = path.resolve(import.meta.dirname, '..', '..', 'evidence', 'screenshots');
+const SHOTS_DIR = path.resolve(process.cwd(), '..', 'evidence', 'screenshots');
 
 async function signInAs(page: import('@playwright/test').Page, email: string) {
   await page.goto('/login');
@@ -23,7 +23,7 @@ test('End-to-end role workspaces, billing confirmation, claims lifecycle, and ac
 
   // 1. Login screen + Axe
   await page.goto('/login');
-  await expect(page.getByText('InsureCore')).toBeVisible();
+  await expect(page.getByText('InsureCore', { exact: true })).toBeVisible();
   await checkAxe(page, 'login');
   await page.screenshot({ path: path.join(SHOTS_DIR, '01-login-roles.png'), fullPage: true });
 
@@ -51,12 +51,11 @@ test('End-to-end role workspaces, billing confirmation, claims lifecycle, and ac
   // Billing payment + confirmation modal + receipt
   await page.goto('/billing');
   const payBtn = page.getByRole('button', { name: 'Pay & confirm' }).first();
-  if (await payBtn.isVisible()) {
-    await payBtn.click();
-    await expect(page.getByRole('dialog')).toBeVisible();
-    await page.getByRole('button', { name: 'Confirm & pay now' }).click();
-    await expect(page.getByText('Payment receipt confirmed')).toBeVisible();
-  }
+  await expect(payBtn).toBeVisible();
+  await payBtn.click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.getByRole('button', { name: 'Confirm & pay now' }).click();
+  await expect(page.getByText('Payment receipt confirmed')).toBeVisible();
   await checkAxe(page, 'billing');
   await page.screenshot({ path: path.join(SHOTS_DIR, '05-billing-confirm.png'), fullPage: true });
 
@@ -80,13 +79,15 @@ test('End-to-end role workspaces, billing confirmation, claims lifecycle, and ac
   await signInAs(page, 'finance@insurecore.demo');
   await expect(page.getByText('Treasury & settlement control')).toBeVisible();
   await page.goto('/claims');
-  const settleBtn = page.getByRole('button', { name: 'Issue settlement payout' }).first();
-  if (await settleBtn.isVisible()) {
-    await settleBtn.click();
-    await expect(page.getByRole('dialog')).toBeVisible();
-    await page.getByRole('button', { name: 'Disburse payout' }).click();
-    await expect(page.getByText('Claim settlement payout issued and recorded.')).toBeVisible();
-  }
+  const claimBtn = page.getByRole('button', { name: /CLM-2026-1002/i });
+  await expect(claimBtn).toBeVisible();
+  await claimBtn.click();
+  const settleBtn = page.getByRole('button', { name: 'Issue settlement payout' });
+  await expect(settleBtn).toBeVisible();
+  await settleBtn.click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.getByRole('button', { name: 'Disburse payout' }).click();
+  await expect(page.getByText('Claim settlement payout issued and recorded.')).toBeVisible();
   await page.screenshot({ path: path.join(SHOTS_DIR, '08-finance-payouts.png'), fullPage: true });
   await page.getByRole('button', { name: 'Sign out' }).click();
   await page.waitForURL('**/login');

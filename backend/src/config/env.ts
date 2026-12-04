@@ -5,7 +5,7 @@ const isVercel = Boolean(process.env.VERCEL);
 function requireSecret(name: string, fallback: string): string {
   const val = process.env[name]?.trim();
   if (val && val.length >= 16) return val;
-  if (isProd && !isVercel && process.env.ALLOW_DEV_FALLBACK !== 'true') {
+  if (isProd && !isVercel && Boolean(process.env.DATABASE_URL?.trim()) && process.env.ALLOW_DEV_FALLBACK !== 'true') {
     throw new Error(`Missing required secret environment variable: ${name}`);
   }
   return fallback;

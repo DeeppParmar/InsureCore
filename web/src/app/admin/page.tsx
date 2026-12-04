@@ -155,7 +155,7 @@ export default function AdminPage() {
 
               <div className="ledger-card p-5">
                 <h2 className="text-base font-medium text-ink">Immutable audit trail</h2>
-                <div className="mt-4 max-h-[380px] space-y-2 overflow-y-auto pr-1">
+                <div tabIndex={0} aria-label="Immutable audit trail" className="mt-4 max-h-[380px] space-y-2 overflow-y-auto pr-1 focus:outline-2 focus:outline-accent">
                   {data.auditLogs.slice(0, 20).map((a) => (
                     <div key={String(a.id)} className="rounded-[8px] border border-[rgba(31,27,22,0.08)] bg-paper p-2.5 text-xs">
                       <div className="flex items-center justify-between font-medium text-ink">

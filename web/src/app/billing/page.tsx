@@ -146,18 +146,18 @@ export default function BillingPage() {
                 <tbody className="divide-y divide-[rgba(31,27,22,0.08)]">
                   {invoices.map((inv) => (
                     <tr key={String(inv.id)} className="hover:bg-raised/30">
-                      <td className="px-5 py-3.5 font-mono text-xs text-ink">{String(inv.invoice_number)}</td>
+                      <td className="whitespace-nowrap px-5 py-3.5 font-mono text-xs text-ink">{String(inv.invoice_number)}</td>
                       <td className="px-5 py-3.5">
                         <div className="font-medium text-ink">{String(inv.policy_number)}</div>
                         <div className="text-xs text-ink-muted">{String(inv.description)}</div>
                       </td>
-                      <td className="px-5 py-3.5 font-mono text-xs text-ink-muted">{formatShortDate(String(inv.due_date))}</td>
-                      <td className="px-5 py-3.5 text-right font-mono font-medium tabular-nums">{formatCurrency(String(inv.amount_due))}</td>
-                      <td className="px-5 py-3.5"><StatusBadge status={String(inv.status)} /></td>
-                      <td className="px-5 py-3.5 font-mono text-xs text-ink-secondary">
+                      <td className="whitespace-nowrap px-5 py-3.5 font-mono text-xs text-ink-muted">{formatShortDate(String(inv.due_date))}</td>
+                      <td className="whitespace-nowrap px-5 py-3.5 text-right font-mono font-medium tabular-nums">{formatCurrency(String(inv.amount_due))}</td>
+                      <td className="whitespace-nowrap px-5 py-3.5"><StatusBadge status={String(inv.status)} /></td>
+                      <td className="whitespace-nowrap px-5 py-3.5 font-mono text-xs text-ink-secondary">
                         {inv.receipt_code ? String(inv.receipt_code) : '—'}
                       </td>
-                      <td className="px-5 py-3.5 text-right">
+                      <td className="whitespace-nowrap px-5 py-3.5 text-right">
                         {inv.status === 'unpaid' && canConfirmPayment ? (
                           <button
                             type="button"

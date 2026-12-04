@@ -1,7 +1,7 @@
 'use client';
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { apiFetch, clearStoredTokens, getStoredTokens, setStoredTokens } from './api';
+import { ApiError, apiFetch, clearStoredTokens, getStoredTokens, setStoredTokens } from './api';
 import type { UserRole } from './format';
 
 export interface AuthUser {
@@ -37,9 +37,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       const data = await apiFetch<{ user: AuthUser }>('/auth/me');
       setUser(data.user);
-    } catch {
-      clearStoredTokens();
-      setUser(null);
+    } catch (err) {
+      if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
+        clearStoredTokens();
+        setUser(null);
+      }
     } finally {
       setLoading(false);
     }

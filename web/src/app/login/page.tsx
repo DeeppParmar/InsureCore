@@ -159,9 +159,9 @@ export default function LoginPage() {
                 className="flex flex-col justify-between rounded-[10px] border border-[rgba(31,27,22,0.1)] bg-paper p-4 text-left transition-colors hover:border-accent hover:bg-surface disabled:opacity-50"
               >
                 <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-medium text-ink">{acct.role}</span>
-                    <span className="font-mono text-[11px] text-ink-muted">{acct.tier}</span>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="whitespace-nowrap text-sm font-medium text-ink">{acct.role}</span>
+                    <span className="shrink-0 whitespace-nowrap font-mono text-[11px] text-ink-muted">{acct.tier}</span>
                   </div>
                   <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary">{acct.summary}</p>
                 </div>

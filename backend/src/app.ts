@@ -21,6 +21,7 @@ import { getMetricsSnapshot } from './utils/metrics.js';
 export function createApp() {
   const app = express();
   app.set('trust proxy', 1);
+  app.set('etag', false);
 
   app.use(
     helmet({
